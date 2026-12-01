@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Quest: Around the City</title>
+<style>
+  :root {
+    --navy: #17354b;
+    --teal: #1aa695;
+    --cream: #fffaf0;
+    --ink: #20303a;
+    --muted: #667783;
+    --good: #16834a;
+    --bad: #b84242;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 24px 14px;
+    background: linear-gradient(135deg, #eaf5f6, #f5f0e8);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .app {
+    width: min(760px, 100%);
+    margin: 0 auto;
+    background: white;
+    border-radius: 24px;
+    padding: clamp(20px, 5vw, 40px);
+    box-shadow: 0 14px 40px #17354b1c;
+  }
+
+  .topline {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  h1, h2 { color: var(--navy); }
+  h1 { margin: 0 0 10px; font-size: clamp(28px, 6vw, 42px); }
+  h2 { margin: 10px 0; font-size: clamp(22px, 5vw, 30px); }
+
+  p { line-height: 1.55; }
+  .lead { font-size: 18px; color: var(--muted); }
+
+  .hero {
+    text-align: center;
+    padding: 16px 0 8px;
+  }
+
+  .hero-art {
+    font-size: clamp(48px, 12vw, 82px);
+    margin: 12px 0;
+    letter-spacing: 8px;
+  }
+
+  .card {
+    background: var(--cream);
+    border: 1px solid #eee6d6;
+    border-radius: 18px;
+    padding: 22px;
+    margin: 18px 0;
+  }
+
+  .picture {
+    font-size: 72px;
+    text-align: center;
+    margin: 8px 0;
+  }
+
+  .word {
+    font-size: clamp(30px, 7vw, 44px);
+    text-align: center;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 10px 0;
+  }
+
+  .translation {
+    text-align: center;
+    color: var(--muted);
+    font-size: 17px;
+  }
+
+  .question {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 10px 0 16px;
+  }
+
+  .options {
+    display: grid;
+    gap: 10px;
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .option {
+    width: 100%;
+    text-align: left;
+    border: 2px solid #d8e3e7;
+    background: white;
+    border-radius: 13px;
+    padding: 14px 16px;
+    font-size: 17px;
+    color: var(--ink);
+    transition: .15s ease;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--teal);
+    transform: translateY(-1px);
+  }
+
+  .option:disabled { cursor: default; opacity: .85; }
+  .option.correct { border-color: var(--good); background: #e9f7ee; }
+  .option.wrong { border-color: var(--bad); background: #fff0f0; }
+
+  .primary, .secondary, .audio {
+    border: 0;
+    border-radius: 12px;
+    padding: 13px 18px;
+    font-weight: 700;
+  }
+
+  .primary {
+    color: white;
+    background: var(--teal);
+  }
+
+  .primary:hover { background: #138879; }
+
+  .secondary {
+    color: var(--navy);
+    background: #eaf1f4;
+  }
+
+  .audio {
+    display: block;
+    margin: 12px auto;
+    color: var(--navy);
+    background: #e5f2f3;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .feedback {
+    min-height: 28px;
+    margin-top: 16px;
+    font-weight: 700;
+  }
+
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #e7edf0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0 18px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--teal);
+    transition: width .25s ease;
+  }
+
+  .small { color: var(--muted); font-size: 14px; }
+  .hidden { display: none !important; }
+
+  .result {
+    text-align: center;
+    padding: 16px 0;
+  }
+
+  .score {
+    color: var(--teal);
+    font-size: 52px;
+    font-weight: 800;
+    margin: 12px;
+  }
+
+  .route {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 27px;
+    margin: 18px 0;
+  }
+
+  .route-step {
+    background: #f2f7f7;
+    border-radius: 12px;
+    padding: 10px 13px;
+  }
+
+  .video-box {
+    margin-top: 22px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #eef3f5;
+    padding: 16px;
+  }
+
+  .video-box iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 10px;
+  }
+
+  .note {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 10px; }
+    .app { border-radius: 16px; padding: 18px; }
+    .card { padding: 16px; }
+    .topline { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="topline">
+    <span>Английский язык · уровень A1–A2</span>
+    <span id="scoreLabel">Баллы: 0</span>
+  </div>
+
+  <section id="startScreen" class="hero">
+    <div class="hero-art" aria-label="Город">🏫 🌳 📚 🏛️ ☕</div>
+    <h1>English Quest</h1>
+    <p class="lead"><strong>Around the City</strong> — квест по английским словам и маршрутам в городе.</p>
+    <div class="card">
+      <p><strong>Твоя миссия:</strong> помочь путешественнику найти нужные места.</p>
+      <p>Слушай и читай английские фразы, выбирай правильный ответ. За каждый верный ответ начисляется 10 баллов. Ошибка — не страшно: игра покажет правильный ответ.</p>
+      <p><strong>Время:</strong> примерно 7–10 минут.</p>
+    </div>
+    <button class="primary" id="startButton">Начать квест</button>
+  </section>
+
+  <section id="gameScreen" class="hidden">
+    <div class="topline">
+      <span id="levelLabel">Уровень 1 из 5</span>
+      <span id="questionLabel">Задание 1</span>
+    </div>
+    <div class="progress-track" aria-label="Прогресс игры">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div id="gameContent"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="actions">
+      <button class="primary hidden" id="nextButton">Дальше</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="hidden result">
+    <div class="hero-art">🎉 🗺️ ⭐</div>
+    <h2>Квест завершён!</h2>
+    <div class="score" id="finalScore">0 / 100</div>
+    <p id="resultMessage"></p>
+    <div class="card">
+      <h3>Повтори полезные фразы</h3>
+      <p><strong>Where is the library?</strong> — Где библиотека?</p>
+      <p><strong>Go straight.</strong> — Иди прямо.</p>
+      <p><strong>Turn left / right.</strong> — Поверни налево / направо.</p>
+      <p><strong>It’s next to the park.</strong> — Это рядом с парком.</p>
+    </div>
+
+    <div class="video-box">
+      <p><strong>Дополнительное задание:</strong> посмотри короткий диалог и повтори фразы.</p>
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/1Z7o1mLwX8Q"
+        title="Английский язык: как спросить дорогу"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+      <p class="note">Видео необязательно. Если оно недоступно, это не мешает завершить игру.</p>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="restartButton">Пройти ещё раз</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const tasks = [
+  {
+    type: "picture",
+    title: "1. Узнай место",
+    picture: "📚",
+    alt: "Книги — библиотека",
+    prompt: "Как по-английски называется это место?",
+    audio: "library",
+    options: ["museum", "library", "café"],
+    answer: "library",
+    explanation: "Правильно: library — это библиотека."
+  },
+  {
+    type: "match",
+    title: "2. Слово и перевод",
+    picture: "🏛️",
+    alt: "Здание музея",
+    prompt: "Что означает слово “museum”?",
+    audio: "museum",
+    options: ["Музей", "Школа", "Парк"],
+    answer: "Музей",
+    explanation: "Верно: museum означает «музей»."
+  },
+  {
+    type: "direction",
+    title: "3. Пойми направление",
+    picture: "➡️",
+    alt: "Стрелка направо",
+    prompt: "Что значит “Turn right”?",
+    audio: "Turn right",
+    options: ["Поверни налево", "Иди прямо", "Поверни направо"],
+    answer: "Поверни направо",
+    explanation: "Верно: right — направо, left — налево."
+  },
+  {
+    type: "complete",
+    title: "4. Закончи фразу",
+    picture: "🗺️",
+    alt: "Карта города",
+    prompt: "Go _____. (Иди прямо.)",
+    audio: "Go straight",
+    options: ["straight", "left", "café"],
+    answer: "straight",
+    explanation: "Верно: Go straight — «Иди прямо»."
+  },
+  {
+    type: "route",
+    title: "5. Финальный маршрут",
+    picture: "🏫 ➜ 🌳",
+    alt: "Маршрут от школы к парку",
+    prompt: "The park is _____ the school. (Парк рядом со школой.)",
+    audio: "The park is next to the school",
+    options: ["next to", "turn", "straight"],
+    answer: "next to",
+    explanation: "Верно: next to означает «рядом с»."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const startScreen = document.getElementById("startScreen");
+const gameScreen = document.getElementById("gameScreen");
+const resultScreen = document.getElementById("resultScreen");
+const gameContent = document.getElementById("gameContent");
+const feedback = document.getElementById("feedback");
+const nextButton = document.getElementById("nextButton");
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    feedback.textContent = "Озвучивание недоступно в этом браузере. Можно продолжать игру.";
+    feedback.className = "feedback";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 0.82;
+  window.speechSynthesis.speak(utterance);
+}
+
+function updateScore() {
+  document.getElementById("scoreLabel").textContent = `Баллы: ${score}`;
+}
+
+function renderTask() {
+  const task = tasks[current];
+  answered = false;
+  feedback.textContent = "";
+  feedback.className = "feedback";
+  nextButton.classList.add("hidden");
+
+  document.getElementById("levelLabel").textContent = `Уровень ${current + 1} из ${tasks.length}`;
+  document.getElementById("questionLabel").textContent = `Задание ${current + 1}`;
+  document.getElementById("progressFill").style.width = `${(current / tasks.length) * 100}%`;
+
+  const options = task.options.map(option =>
+    `<button class="option" type="button" data-answer="${escapeHtml(option)}">${escapeHtml(option)}</button>`
+  ).join("");
+
+  gameContent.innerHTML = `
+    <div class="card">
+      <h2>${task.title}</h2>
+      <div class="picture" role="img" aria-label="${escapeHtml(task.alt)}">${task.picture}</div>
+      <p class="question">${escapeHtml(task.prompt)}</p>
+      <button class="audio" id="audioButton" type="button">🔊 Прослушать английскую фразу</button>
+      <p class="small">Нажми на динамик, послушай и выбери ответ.</p>
+      <div class="options">${options}</div>
+    </div>
+  `;
+
+  document.getElementById("audioButton").addEventListener("click", () => speak(task.audio));
+
+  document.querySelectorAll(".option").forEach(button => {
+    button.addEventListener("click", () => checkAnswer(button, task));
+  });
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[char]));
+}
+
+function checkAnswer(button, task) {
+  if (answered) return;
+  answered = true;
+
+  const isCorrect = button.dataset.answer === task.answer;
+  document.querySelectorAll(".option").forEach(option => option.disabled = true);
+
+  if (isCorrect) {
+    score += 10;
+    button.classList.add("correct");
+    feedback.textContent = `Верно! ${task.explanation}`;
+    feedback.className = "feedback good";
+    speak(task.audio);
+  } else {
+    button.classList.add("wrong");
+    document.querySelectorAll(".option").forEach(option => {
+      if (option.dataset.answer === task.answer) option.classList.add("correct");
+    });
+    feedback.textContent = `Пока не так. ${task.explanation}`;
+    feedback.className = "feedback bad";
+  }
+
+  updateScore();
+  nextButton.textContent = current === tasks.length - 1 ? "Узнать результат" : "Дальше";
+  nextButton.classList.remove("hidden");
+}
+
+function showResults() {
+  gameScreen.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+  document.getElementById("progressFill").style.width = "100%";
+  document.getElementById("finalScore").textContent = `${score} / ${tasks.length * 10}`;
+
+  let message;
+  if (score === 50) {
+    message = "Отличная работа! Ты уверенно ориентируешься в городе по-английски.";
+  } else if (score >= 30) {
+    message = "Хороший результат! Повтори фразы и попробуй пройти квест ещё раз.";
+  } else {
+    message = "Ты прошёл квест — это уже успех. Повтори слова и попробуй снова!";
+  }
+  document.getElementById("resultMessage").textContent = message;
+}
+
+document.getElementById("startButton").addEventListener("click", () => {
+  current = 0;
+  score = 0;
+  updateScore();
+  startScreen.classList.add("hidden");
+  resultScreen.classList.add("hidden");
+  gameScreen.classList.remove("hidden");
+  renderTask();
+});
+
+nextButton.addEventListener("click", () => {
+  current += 1;
+  if (current >= tasks.length) {
+    showResults();
+  } else {
+    renderTask();
+  }
+});
+
+document.getElementById("restartButton").addEventListener("click", () => {
+  current = 0;
+  score = 0;
+  updateScore();
+  resultScreen.classList.add("hidden");
+  startScreen.classList.remove("hidden");
+});
+</script>
+</body>
+</html>
